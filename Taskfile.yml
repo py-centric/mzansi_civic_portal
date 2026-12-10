@@ -1,0 +1,59 @@
+version: "3"
+
+vars:
+  NODE_VERSION: "20"
+
+tasks:
+  test:fast:
+    desc: "Run fast unit tests with Node native test runner"
+    cmds:
+      - node --test tests/civic.test.mjs
+
+  test:watch:
+    desc: "Run tests in watch mode"
+    cmds:
+      - node --test --watch tests/civic.test.mjs
+
+  lint:
+    desc: "Check for forbidden Unicode dashes (U+2014, U+2013) and external URLs"
+    cmds:
+      - |
+        em=$(printf '\342\200\224')
+        en=$(printf '\342\200\223')
+        if grep -rl "$em" . --exclude-dir=.git --exclude-dir=dist 2>/dev/null; then
+          echo "ERROR: Found em-dash (U+2014)"
+          exit 1
+        fi
+        if grep -rl "$en" . --exclude-dir=.git --exclude-dir=dist 2>/dev/null; then
+          echo "ERROR: Found en-dash (U+2013)"
+          exit 1
+        fi
+        if grep -rn "http://" --include="*.html" --include="*.js" --include="*.css" --include="*.mjs" . --exclude-dir=.git --exclude-dir=dist; then
+          echo "ERROR: External http URL found (zero-CDN rule)"
+          exit 1
+        fi
+        if grep -rn "https://" --include="*.html" --include="*.js" --include="*.css" --include="*.mjs" . --exclude-dir=.git --exclude-dir=dist; then
+          echo "ERROR: External https URL found (zero-CDN rule)"
+          exit 1
+        fi
+        echo "No forbidden dashes or external URLs found"
+
+  build:
+    desc: "Build static SPA for Afrihost deployment into dist/"
+    cmds:
+      - mkdir -p dist
+      - cp index.html dist/
+      - cp -r assets dist/
+      - cp -r data dist/
+      - cp -r src dist/
+      - echo "Build complete in dist/"
+
+  serve:
+    desc: "Serve the repo root locally (snapshot is fetched over HTTP)"
+    cmds:
+      - python3 -m http.server 8000 --bind 127.0.0.1
+
+  validate:
+    desc: "Run all validation checks"
+    deps: [lint, test:fast]
+    silent: true

@@ -1,0 +1,30 @@
+[project]
+name = "mzansi-civic-portal"
+layer = "L3"
+engagement_tier = "internal"
+license_posture = "osi-permissive"
+version = "0.1.0"
+description = "Mzansi Civic and Public Intelligence static SPA for civic.pycentric.co.za"
+
+[build]
+target = "static"
+output_dir = "dist"
+spa = true
+
+[deploy]
+provider = "afrihost"
+type = "static-hosting"
+domain = "civic.pycentric.co.za"
+
+[data]
+snapshot = "data/civic_snapshot.json"
+currency_unit = "integer ZAR cents"
+database = "none"
+feeds = ["SA National Treasury", "Parliament of RSA", "pc_corp_intel", "pc_geo_intel", "openmap_rs/pc_poi_map"]
+
+[constraints]
+zero_cdn = true
+zero_database = true
+max_file_lines = 400
+engine_max_lines = 300
+no_unicode_dashes = true
