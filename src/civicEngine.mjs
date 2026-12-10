@@ -1,6 +1,3 @@
-/* Mzansi Civic Engine - pure filtering, ZAR-cent formatting, corridor risk,
- * consortium search. Optional snapshot arg, else seedData() state. Integer ZAR cents. */
-
 let seededSnapshot = null;
 
 export function seedData(data) {
@@ -11,13 +8,6 @@ export function seedData(data) {
 
 export function getSnapshot() {
   return seededSnapshot;
-}
-
-export async function ensureInitialized(url = "./data/civic_snapshot.json") {
-  if (seededSnapshot) return seededSnapshot;
-  const response = await fetch(url);
-  if (!response.ok) throw new Error("Failed to load civic snapshot: " + response.status);
-  return seedData(await response.json());
 }
 
 function isSnapshot(value) {
@@ -33,7 +23,6 @@ function resolveDomains(...candidates) {
   throw new Error("Engine not initialized. Call seedData(snapshot) first.");
 }
 
-// Allows (filters), (snapshot, filters) and (filters, snapshot) call styles.
 function splitFilters(args) {
   let filters = {};
   let snapshotArg = null;
@@ -47,8 +36,6 @@ function splitFilters(args) {
 const lower = (value) => String(value ?? "").toLowerCase();
 const includesCi = (value, needle) => lower(value).includes(lower(needle));
 const equalsCi = (value, needle) => lower(value) === lower(needle);
-
-/* ZAR-cent formatting (deterministic, locale independent) */
 
 export function formatZarCents(cents) {
   if (typeof cents !== "number" || !Number.isFinite(cents) || !Number.isInteger(cents)) {
@@ -68,14 +55,12 @@ export function formatZarCentsCompact(cents) {
   }
   const abs = Math.abs(cents);
   const sign = cents < 0 ? "-" : "";
-  const scales = [[1e14, "T"], [1e11, "B"], [1e8, "M"], [1e5, "K"]];
-  for (const [threshold, suffix] of scales) {
-    if (abs >= threshold) return sign + "R" + (abs / threshold).toFixed(1) + suffix;
-  }
+  if (abs >= 1e14) return sign + "R" + (abs / 1e14).toFixed(1) + "T";
+  if (abs >= 1e11) return sign + "R" + (abs / 1e11).toFixed(1) + "B";
+  if (abs >= 1e8) return sign + "R" + (abs / 1e8).toFixed(1) + "M";
+  if (abs >= 1e5) return sign + "R" + (abs / 1e5).toFixed(1) + "K";
   return formatZarCents(cents);
 }
-
-/* Mzansi Civic Atlas */
 
 export function filterAllocations(...args) {
   const { filters, snapshotArg } = splitFilters(args);
@@ -124,8 +109,6 @@ export function filterMunicipalBudgets(...args) {
   return results;
 }
 
-/* SafeCorridor */
-
 export function corridorRisk(corridor) {
   const raw = (100 - corridor.safety_score) * 0.6
     + (100 - corridor.street_lighting_coverage_pct) * 0.2
@@ -167,7 +150,6 @@ export function getWeatherAlertsForCorridor(corridorId, ...rest) {
   return domains.safe_corridor.weather_alerts.filter((a) => a.corridor_id === id);
 }
 
-// GeoJSON FeatureCollection for openmap_rs / pc_poi_map consumers.
 export function buildCorridorFeatureCollection(...args) {
   const ranked = getCorridorRiskRanking(...args);
   return {
@@ -185,8 +167,6 @@ export function buildCorridorFeatureCollection(...args) {
     })),
   };
 }
-
-/* SiliconIndex */
 
 export function filterSiliconBenchmarks(...args) {
   const { filters, snapshotArg } = splitFilters(args);
@@ -212,9 +192,6 @@ export function getSiliconSummary(...args) {
   return byCategory;
 }
 
-/* Consortia (fed by pc_corp_intel and pc_geo_intel) */
-
-// Supports ("query", filters), ({query, ...filters}) and (snapshot, ...) forms.
 export function searchConsortia(...args) {
   let snapshotArg = null;
   let query = "";
@@ -252,8 +229,6 @@ export function getConsortiumById(...args) {
   const domains = resolveDomains(snapshotArg);
   return domains.consortia.organisations.find((o) => o.id === id);
 }
-
-/* Facet helpers for filter dropdowns */
 
 function uniqueSorted(values) {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
