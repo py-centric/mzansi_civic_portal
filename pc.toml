@@ -2,7 +2,8 @@
 name = "mzansi-civic-portal"
 layer = "L3"
 engagement_tier = "internal"
-license_posture = "osi-permissive"
+license_posture = "public-domain"
+license = "CC0-1.0"
 version = "0.1.0"
 description = "Mzansi Civic and Public Intelligence static SPA for civic.pycentric.co.za"
 
@@ -20,7 +21,7 @@ domain = "civic.pycentric.co.za"
 snapshot = "data/civic_snapshot.json"
 currency_unit = "integer ZAR cents"
 database = "none"
-feeds = ["SA National Treasury", "Parliament of RSA", "pc_corp_intel", "pc_geo_intel", "openmap_rs/pc_poi_map"]
+feeds = ["SA National Treasury", "Parliament of RSA", "openmap_rs/pc_poi_map"]
 
 [constraints]
 zero_cdn = true

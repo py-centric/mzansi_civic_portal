@@ -70,7 +70,7 @@ function corridorMap(corridors, ariaLabel) {
     const coords = (c.geometry?.coordinates || []).map(([lng, lat]) => `${px(lng).toFixed(1)},${py(lat).toFixed(1)}`).join(" ");
     const ends = (c.geometry?.coordinates || []).map(([lng, lat]) =>
       `<circle class="chart-point" cx="${px(lng).toFixed(1)}" cy="${py(lat).toFixed(1)}" r="4"><title>${esc(c.name)} (${esc(c.province)})</title></circle>`).join("");
-    return `<polyline class="chart-line" points="${coords}">${""}</polyline>${ends}`;
+    return `<polyline class="chart-line" points="${coords}"></polyline>${ends}`;
   }).join("");
   return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ariaLabel)}"><title>${esc(ariaLabel)}</title>${lines}`
     + `<text x="${pad}" y="${H - 6}">West</text><text x="${W - pad}" y="${H - 6}" text-anchor="end">East</text></svg>`;

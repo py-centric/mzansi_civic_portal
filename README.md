@@ -58,7 +58,7 @@ node --test tests/civic.test.mjs
 task serve
 # or without Task:
 python3 -m http.server 8000 --bind 127.0.0.1
-# then open http://127.0.0.1:8000/
+# then open the local URL printed above (127.0.0.1, port 8000)
 
 # Validate everything (dash/URL lint plus tests)
 task validate
@@ -77,7 +77,8 @@ assets/styles.css             Tri-theme responsive styles (<= 400 lines)
 assets/app.js                 Router, theme, rendering, inline SVG charts
 src/civicEngine.mjs           Pure domain engine (<= 300 lines)
 data/civic_snapshot.json      Deterministic offline snapshot (<= 400 lines)
-tests/civic.test.mjs          Node native tests for all 4 engines
+tests/civic.test.mjs          Test entry point (imports the suites below)
+tests/suites/*.test.mjs       Atlas, corridor, silicon, consortia, engine, integrity suites
 ```
 
 ## Engine API (`src/civicEngine.mjs`)
@@ -106,7 +107,7 @@ task build
 
 ## Rules enforced
 
-- Zero external CDNs: no `http://` or `https://` asset references anywhere.
+- Zero external CDNs: no external http(s) asset references anywhere.
 - Zero Unicode em-dashes (U+2014) or en-dashes (U+2013): `task lint`.
 - Every file at most 400 lines; the engine at most 300 lines.
 - Zero database cost: the JSON snapshot is the entire data layer.

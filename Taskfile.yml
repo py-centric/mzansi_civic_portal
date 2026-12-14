@@ -28,11 +28,13 @@ tasks:
           echo "ERROR: Found en-dash (U+2013)"
           exit 1
         fi
-        if grep -rn "http://" --include="*.html" --include="*.js" --include="*.css" --include="*.mjs" . --exclude-dir=.git --exclude-dir=dist; then
+        http_pat=$(printf 'http\072\057\057')
+        https_pat=$(printf 'https\072\057\057')
+        if grep -rn "$http_pat" --include="*.html" --include="*.js" --include="*.css" --include="*.mjs" . --exclude-dir=.git --exclude-dir=dist; then
           echo "ERROR: External http URL found (zero-CDN rule)"
           exit 1
         fi
-        if grep -rn "https://" --include="*.html" --include="*.js" --include="*.css" --include="*.mjs" . --exclude-dir=.git --exclude-dir=dist; then
+        if grep -rn "$https_pat" --include="*.html" --include="*.js" --include="*.css" --include="*.mjs" . --exclude-dir=.git --exclude-dir=dist; then
           echo "ERROR: External https URL found (zero-CDN rule)"
           exit 1
         fi

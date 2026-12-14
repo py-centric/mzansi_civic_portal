@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mzansi Civic and Public Intelligence: Treasury allocations, corridor safety, sovereign compute benchmarks and consortium intelligence. Zero CDN, zero database.">
+  <title>Mzansi Civic and Public Intelligence - civic.pycentric.co.za</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#main" aria-label="Mzansi Civic and Public Intelligence home">
+        <svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3 35 9v11c0 9-6.5 15-15 17C11.5 35 5 29 5 20V9Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m13 20 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><span class="brand-text">Mzansi Civic &amp; Public Intelligence</span><span class="brand-sub">civic.pycentric.co.za</span></span>
+      </a>
+      <div class="theme-selector" role="group" aria-label="Colour theme">
+        <button type="button" class="theme-btn active" data-theme-value="light" aria-pressed="true">Light</button>
+        <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false">Dark</button>
+        <button type="button" class="theme-btn" data-theme-value="high-contrast" aria-pressed="false">Contrast</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="site-main" tabindex="-1">
+    <div class="page-intro">
+      <h1>Mzansi Civic &amp; Public Intelligence</h1>
+      <p class="lede">South African Treasury allocations, Parliament bills, municipal budgets, corridor safety, sovereign compute benchmarks and consortium intelligence - from one deterministic offline snapshot. No database, no external requests.</p>
+    </div>
+
+    <p id="app-status" class="status" role="status" aria-live="polite">Loading civic snapshot...</p>
+
+    <nav class="view-nav" aria-label="Portal views">
+      <button type="button" class="nav-btn active" data-view="atlas" aria-current="page">Civic Atlas</button>
+      <button type="button" class="nav-btn" data-view="corridor">SafeCorridor</button>
+      <button type="button" class="nav-btn" data-view="silicon">SiliconIndex</button>
+      <button type="button" class="nav-btn" data-view="consortia">Consortia</button>
+    </nav>
+
+    <!-- Mzansi Civic Atlas -->
+    <section id="atlas-view" class="view-panel" data-view-panel="atlas" aria-labelledby="atlas-title">
+      <div class="view-header">
+        <h2 id="atlas-title">Mzansi Civic Atlas</h2>
+        <p class="view-description">National Treasury allocations in integer ZAR cents, Parliament bills and municipal budgets.</p>
+      </div>
+      <dl class="stats-grid" aria-label="Atlas summary">
+        <div class="stat-card"><dt class="stat-value" id="atlas-stat-total">-</dt><dd class="stat-label">Total allocated (snapshot)</dd></div>
+        <div class="stat-card"><dt class="stat-value" id="atlas-stat-allocations">-</dt><dd class="stat-label">Treasury allocations shown</dd></div>
+        <div class="stat-card"><dt class="stat-value" id="atlas-stat-bills">-</dt><dd class="stat-label">Parliament bills tracked</dd></div>
+        <div class="stat-card"><dt class="stat-value" id="atlas-stat-municipalities">-</dt><dd class="stat-label">Municipal budgets tracked</dd></div>
+      </dl>
+
+      <form class="filters-bar" id="atlas-filters" aria-label="Filter Treasury allocations" onsubmit="return false">
+        <div class="filter-group"><label for="alloc-department">Department</label><select id="alloc-department" name="department"><option value="">All departments</option></select></div>
+        <div class="filter-group"><label for="alloc-province">Province</label><select id="alloc-province" name="province"><option value="">All provinces</option></select></div>
+        <div class="filter-group"><label for="alloc-status">Status</label><select id="alloc-status" name="status"><option value="">All statuses</option></select></div>
+        <div class="filter-group"><label for="alloc-search">Search allocations</label><input id="alloc-search" name="query" type="search" placeholder="Programme, department, municipality..."></div>
+      </form>
+
+      <div class="chart-card">
+        <h3>Treasury allocations by department</h3>
+        <div id="atlas-chart"><p>Loading chart...</p></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="allocations-table">
+          <caption>Treasury allocations (amounts formatted from integer ZAR cents)</caption>
+          <thead><tr><th scope="col">ID</th><th scope="col">Department</th><th scope="col">Programme</th><th scope="col">Province</th><th scope="col" class="num">Amount</th><th scope="col">Status</th></tr></thead>
+          <tbody id="allocations-body"></tbody>
+        </table>
+      </div>
+
+      <h3 class="section-subhead">Municipal budgets</h3>
+      <div class="filters-bar" aria-label="Filter municipal budgets">
+        <div class="filter-group"><label for="municipal-province">Province</label><select id="municipal-province"><option value="">All provinces</option></select></div>
+        <div class="filter-group"><label for="municipal-audit">Audit opinion</label><select id="municipal-audit"><option value="">All opinions</option><option>Unqualified</option><option>Qualified</option><option>Disclaimer</option></select></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption>Municipal budgets 2026/27 (ZAR formatted from integer cents)</caption>
+          <thead><tr><th scope="col">Municipality</th><th scope="col">Province</th><th scope="col" class="num">Revenue</th><th scope="col" class="num">Expenditure</th><th scope="col" class="num">Capital budget</th><th scope="col">Audit opinion</th></tr></thead>
+          <tbody id="municipal-body"></tbody>
+        </table>
+      </div>
+
+      <h3 class="section-subhead">Parliament bills</h3>
+      <div class="filters-bar" aria-label="Filter Parliament bills">
+        <div class="filter-group"><label for="bills-search">Search bills</label><input id="bills-search" type="search" placeholder="Title, summary, committee..."></div>
+        <div class="filter-group"><label for="bill-status">Status</label><select id="bill-status"><option value="">All statuses</option></select></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption>Bills before Parliament in this snapshot</caption>
+          <thead><tr><th scope="col">ID</th><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Portfolio committee</th><th scope="col">Introduced</th></tr></thead>
+          <tbody id="bills-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SafeCorridor -->
+    <section id="corridor-view" class="view-panel" data-view-panel="corridor" aria-labelledby="corridor-title" hidden>
+      <div class="view-header">
+        <h2 id="corridor-title">SafeCorridor</h2>
+        <p class="view-description">Corridor safety scores, street-lighting coverage and weather risk alerts. Geometry is GeoJSON [longitude, latitude], compatible with openmap_rs and pc_poi_map.</p>
+      </div>
+      <dl class="stats-grid" aria-label="Corridor summary">
+        <div class="stat-card"><dt class="stat-value" id="corridor-stat-count">-</dt><dd class="stat-label">Corridors ranked</dd></div>
+        <div class="stat-card"><dt class="stat-value" id="corridor-stat-highest">-</dt><dd class="stat-label">Highest-risk corridor</dd></div>
+        <div class="stat-card"><dt class="stat-value" id="corridor-stat-alerts">-</dt><dd class="stat-label">Active weather alerts</dd></div>
+        <div class="stat-card"><dt class="stat-value" id="corridor-stat-safety">-</dt><dd class="stat-label">Average safety score</dd></div>
+      </dl>
+      <div class="filters-bar" aria-label="Filter corridors">
+        <div class="filter-group"><label for="corridor-province">Province</label><select id="corridor-province"><option value="">All provinces</option></select></div>
+        <div class="filter-group"><label for="corridor-search">Search corridors</label><input id="corridor-search" type="search" placeholder="Corridor name or province..."></div>
+      </div>
+      <div class="chart-card">
+        <h3>Street-lighting coverage by corridor (%)</h3>
+        <div id="corridor-chart"><p>Loading chart...</p></div>
+      </div>
+      <div class="chart-card">
+        <h3>Corridor locations (schematic plot of GeoJSON coordinates)</h3>
+        <div id="corridor-map"><p>Loading map...</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption>Corridor risk ranking, highest risk first. Risk combines safety score, lighting coverage and incidents per kilometre.</caption>
+          <thead><tr><th scope="col">Rank</th><th scope="col">Corridor</th><th scope="col">Province</th><th scope="col" class="num">Safety /100</th><th scope="col" class="num">Lighting %</th><th scope="col" class="num">Incidents 2025</th><th scope="col" class="num">Risk</th></tr></thead>
+          <tbody id="corridor-body"></tbody>
+        </table>
+      </div>
+      <h3 class="section-subhead">Active weather alerts</h3>
+      <ul id="weather-list" class="alert-list"></ul>
+    </section>
+
+    <!-- SiliconIndex -->
+    <section id="silicon-view" class="view-panel" data-view-panel="silicon" aria-labelledby="silicon-title" hidden>
+      <div class="view-header">
+        <h2 id="silicon-title">SiliconIndex</h2>
+        <p class="view-description">South African technology, hardware manufacturing and sovereign compute benchmarks.</p>
+      </div>
+      <div class="filters-bar" aria-label="Filter benchmarks">
+        <div class="filter-group"><label for="silicon-category">Category</label><select id="silicon-category"><option value="">All categories</option></select></div>
+        <div class="filter-group"><label for="silicon-search">Search benchmarks</label><input id="silicon-search" type="search" placeholder="Metric, source, notes..."></div>
+      </div>
+      <div class="chart-card">
+        <h3>Global rank by benchmark</h3>
+        <p class="chart-note">Lower rank number is better. Bars show the global rank value.</p>
+        <div id="silicon-chart"><p>Loading chart...</p></div>
+      </div>
+      <div id="silicon-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- Consortia -->
+    <section id="consortia-view" class="view-panel" data-view-panel="consortia" aria-labelledby="consortia-title" hidden>
+      <div class="view-header">
+        <h2 id="consortia-title">Consortia</h2>
+        <p class="view-description">South African public and private consortium intelligence, fed by pc_corp_intel and pc_geo_intel. Headquarters are GeoJSON points.</p>
+      </div>
+      <div class="filters-bar" aria-label="Search and filter consortia">
+        <div class="filter-group"><label for="consortium-search">Search consortia</label><input id="consortium-search" type="search" placeholder="Name, member, sector, focus area..."></div>
+        <div class="filter-group"><label for="consortium-type">Type</label><select id="consortium-type"><option value="">All types</option></select></div>
+        <div class="filter-group"><label for="consortium-sector">Sector</label><select id="consortium-sector"><option value="">All sectors</option></select></div>
+      </div>
+      <div class="chart-card">
+        <h3>Committed investment by consortium</h3>
+        <div id="consortium-chart"><p>Loading chart...</p></div>
+      </div>
+      <div id="consortium-list" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Deterministic offline snapshot. Zero CDN, zero database, hostable on Afrihost static hosting.</p>
+      <p id="snapshot-meta">Snapshot metadata loads with the portal.</p>
+      <p>Layer L3 - internal engagement - OSI-permissive licence posture.</p>
+    </div>
+  </footer>
+
+  <noscript><p class="error-note">This portal needs JavaScript to render the offline snapshot. The data file is data/civic_snapshot.json.</p></noscript>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

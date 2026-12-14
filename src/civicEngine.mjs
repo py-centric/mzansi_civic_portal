@@ -1,12 +1,41 @@
+/* Mzansi Civic Engine - pure filtering, ZAR-cent formatting, corridor risk,
+ * consortium search. Optional snapshot arg, else seedData() state. Integer ZAR cents. */
 let seededSnapshot = null;
 
 export function seedData(data) {
   if (!data || !data.domains) throw new TypeError("seedData expects a snapshot with .domains");
   seededSnapshot = data;
+  DOMAINS = data.domains;
   return seededSnapshot;
 }
 
 export function getSnapshot() {
+  return seededSnapshot;
+}
+
+export function getDomains() {
+  if (!seededSnapshot) throw new Error("Engine not initialized. Call seedData(snapshot) first.");
+  return seededSnapshot.domains;
+}
+
+let DOMAINS = null;
+
+export function getDOMAINS() {
+  return DOMAINS;
+}
+
+export async function loadSnapshot(url = "./data/civic_snapshot.json") {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Failed to load civic snapshot: " + response.status);
+  const data = await response.json();
+  seedData(data);
+  DOMAINS = data.domains;
+  return DOMAINS;
+}
+
+export async function ensureInitialized(url = "./data/civic_snapshot.json") {
+  if (seededSnapshot) return seededSnapshot;
+  await loadSnapshot(url);
   return seededSnapshot;
 }
 
@@ -55,10 +84,10 @@ export function formatZarCentsCompact(cents) {
   }
   const abs = Math.abs(cents);
   const sign = cents < 0 ? "-" : "";
-  if (abs >= 1e14) return sign + "R" + (abs / 1e14).toFixed(1) + "T";
-  if (abs >= 1e11) return sign + "R" + (abs / 1e11).toFixed(1) + "B";
-  if (abs >= 1e8) return sign + "R" + (abs / 1e8).toFixed(1) + "M";
-  if (abs >= 1e5) return sign + "R" + (abs / 1e5).toFixed(1) + "K";
+  const scales = [[1e14, "T"], [1e11, "B"], [1e8, "M"], [1e5, "K"]];
+  for (const [threshold, suffix] of scales) {
+    if (abs >= threshold) return sign + "R" + (abs / threshold).toFixed(1) + suffix;
+  }
   return formatZarCents(cents);
 }
 
